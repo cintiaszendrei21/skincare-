@@ -1,44 +1,120 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import './CosmeticPage.css';
 
-interface Product {
+interface CosmeticDto {
   id: number;
   name: string;
   category: 'nappali' | 'smink' | 'esti';
   completed: boolean;
+  date?: string;
 }
 
 export const CosmeticPage: React.FC = () => {
-  const [products, setProducts] = useState<Product[]>([]);
+  const [products, setProducts] = useState<CosmeticDto[]>([]);
   const [activeCategory, setActiveCategory] = useState<'nappali' | 'smink' | 'esti' | null>(null);
   const [newItemName, setNewItemName] = useState('');
+  const [loading, setLoading] = useState(true);
 
-  const handleSaveProduct = (category: 'nappali' | 'smink' | 'esti') => {
+  const todayString = new Date().toISOString().split('T')[0];
+
+  // GET: Adatok lekérése a backendről (biztonságos betöltéssel)
+  useEffect(() => {
+    fetch('/api/cosmetics')
+      .then(res => {
+        if (!res.ok) throw new Error('Hiba a lekéréskor');
+        return res.json();
+      })
+      .then((data: CosmeticDto[]) => {
+        const productList = Array.isArray(data) ? data : [];
+        setProducts(productList);
+        setLoading(false);
+      })
+      .catch(err => {
+        console.error('Backend hiba:', err);
+        setLoading(false);
+      });
+  }, []);
+
+  // POST
+  const handleSaveProduct = async (category: 'nappali' | 'smink' | 'esti') => {
     if (newItemName.trim() !== '') {
-      const newProduct: Product = {
-        id: Date.now(),
-        name: newItemName.trim(),
-        category: category,
-        completed: false
-      };
-      setProducts([...products, newProduct]);
-      setNewItemName('');
-      setActiveCategory(null);
+      try {
+        const newProductData = {
+          name: newItemName.trim(),
+          category: category,
+          completed: false,
+          date: todayString
+        };
+
+        const response = await fetch('/api/cosmetics', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(newProductData),
+        });
+
+        if (!response.ok) {
+          const errorText = await response.text();
+          throw new Error(`A mentés sikertelen: ${errorText}`);
+        }
+
+        const savedProduct = await response.json();
+
+        const productToAdd = {
+          ...newProductData,
+          ...savedProduct
+        };
+
+        setProducts(prev => [...prev, productToAdd]);
+        setNewItemName('');
+        setActiveCategory(null);
+      } catch (error) {
+        console.error('Mentési hiba:', error);
+      }
     }
   };
 
-  const handleToggle = (id: number) => {
-    setProducts(
-      products.map(p => p.id === id ? { ...p, completed: !p.completed } : p)
-    );
+  // PUT
+  const handleToggle = async (id: number) => {
+    const target = products.find(p => p.id === id);
+    if (!target) return;
+
+    const updated = { ...target, completed: !target.completed };
+    try {
+      const response = await fetch(`/api/cosmetics/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updated),
+      });
+
+      if (!response.ok) throw new Error('Frissítési hiba');
+
+      setProducts(products.map(p => p.id === id ? updated : p));
+    } catch (err) {
+      console.error('Hiba frissítéskor:', err);
+    }
   };
 
-  const handleDeleteProduct = (id: number) => {
-    setProducts(products.filter(p => p.id !== id));
+  // DELETE
+  const handleDeleteProduct = async (id: number) => {
+    try {
+      const response = await fetch(`/api/cosmetics/${id}`, {
+        method: 'DELETE',
+      });
+
+      if (!response.ok) throw new Error('Törlési hiba');
+
+      setProducts(products.filter(p => p.id !== id));
+    } catch (err) {
+      console.error('Hiba törléskor:', err);
+    }
   };
+
 
   const getProductsForCategory = (category: 'nappali' | 'smink' | 'esti') => {
-    return products.filter(p => p.category === category);
+    return products.filter(p => {
+      const cat = p.category ? String(p.category).toLowerCase() : 'nappali';
+      return cat === category;
+    });
   };
 
   const routineColumns: { title: string; category: 'nappali' | 'smink' | 'esti' }[] = [
@@ -84,11 +160,19 @@ export const CosmeticPage: React.FC = () => {
     );
   };
 
+  if (loading) {
+    return <div className="loading">Adatok betöltése...</div>;
+  }
+
   return (
     <div className="cosmetics-page">
+      <div className="top-date-bar">
+        Mai dátum: <strong>{todayString}</strong>
+      </div>
+
       <header className="mirror-section">
-        <div className="gold-frame">
-          <span>Tükör</span>
+        <div className="gold-frame" style={{ textAlign: 'center' }}>
+          <span style={{ fontSize: '1.1rem', letterSpacing: '1px' }}>Tükör</span>
         </div>
       </header>
 
@@ -103,7 +187,7 @@ export const CosmeticPage: React.FC = () => {
                   <label className="item-label">
                     <input
                       type="checkbox"
-                      checked={product.completed}
+                      checked={product.completed || false}
                       onChange={() => handleToggle(product.id)}
                     />
                     <span className={product.completed ? 'completed-text' : ''}>
