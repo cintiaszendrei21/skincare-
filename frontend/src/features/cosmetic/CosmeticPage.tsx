@@ -5,160 +5,105 @@ interface CosmeticDto {
   id: number;
   name: string;
   category: 'nappali' | 'smink' | 'esti';
+  price: number;
+  active: boolean;
+}
+
+interface CosmeticAuditDto {
+  id?: number;
+  cosmeticId: number;
   completed: boolean;
-  date?: string;
+  date: string;
 }
 
 export const CosmeticPage: React.FC = () => {
-  const [products, setProducts] = useState<CosmeticDto[]>([]);
-  const [activeCategory, setActiveCategory] = useState<'nappali' | 'smink' | 'esti' | null>(null);
-  const [newItemName, setNewItemName] = useState('');
+  const [activeProducts, setActiveProducts] = useState<CosmeticDto[]>([]);
+  const [audits, setAudits] = useState<CosmeticAuditDto[]>([]);
+  const [selectedProductIds, setSelectedProductIds] = useState<{ [key in 'nappali' | 'smink' | 'esti']?: string }>({});
   const [loading, setLoading] = useState(true);
 
   const todayString = new Date().toISOString().split('T')[0];
 
-  // GET: Adatok lekérése a backendről (biztonságos betöltéssel)
-  useEffect(() => {
-    fetch('/api/cosmetics')
-      .then(res => {
-        if (!res.ok) throw new Error('Hiba a lekéréskor');
-        return res.json();
-      })
-      .then((data: CosmeticDto[]) => {
-        const productList = Array.isArray(data) ? data : [];
-        setProducts(productList);
-        setLoading(false);
-      })
-      .catch(err => {
-        console.error('Backend hiba:', err);
-        setLoading(false);
-      });
-  }, []);
+  // GET: Adatok lekérése a backendről
+  const fetchData = async () => {
+    try {
+      const prodRes = await fetch('http://localhost:8080/api/cosmetics');
+      if (!prodRes.ok) throw new Error('Hiba a termékek lekérésekor');
+      const prodData = await prodRes.json();
 
-  // POST
-  const handleSaveProduct = async (category: 'nappali' | 'smink' | 'esti') => {
-    if (newItemName.trim() !== '') {
-      try {
-        const newProductData = {
-          name: newItemName.trim(),
-          category: category,
-          completed: false,
-          date: todayString
-        };
+      setActiveProducts(Array.isArray(prodData) ? prodData.filter((p: any) => p.active !== false) : []);
 
-        const response = await fetch('/api/cosmetics', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(newProductData),
-        });
+      const auditRes = await fetch('http://localhost:8080/api/cosmetics/audits');
+      if (!auditRes.ok) throw new Error('Hiba történt a lekéréskor');
+      const auditData = await auditRes.json();
+      setAudits(Array.isArray(auditData) ? auditData : []);
 
-        if (!response.ok) {
-          const errorText = await response.text();
-          throw new Error(`A mentés sikertelen: ${errorText}`);
-        }
-
-        const savedProduct = await response.json();
-
-        const productToAdd = {
-          ...newProductData,
-          ...savedProduct
-        };
-
-        setProducts(prev => [...prev, productToAdd]);
-        setNewItemName('');
-        setActiveCategory(null);
-      } catch (error) {
-        console.error('Mentési hiba:', error);
-      }
+      setLoading(false);
+    } catch (err) {
+      console.error('Backend hiba:', err);
+      setLoading(false);
     }
   };
 
-  // PUT
-  const handleToggle = async (id: number) => {
-    const target = products.find(p => p.id === id);
-    if (!target) return;
+  useEffect(() => {
+    fetchData();
+  }, []);
 
-    const updated = { ...target, completed: !target.completed };
+  // POST: Hozzáadás a rutinhoz
+  const handleAddToRoutine = async (category: 'nappali' | 'smink' | 'esti') => {
+    const cosmeticIdStr = selectedProductIds[category];
+    if (!cosmeticIdStr) return;
+
+    const cosmeticId = Number(cosmeticIdStr);
+
     try {
-      const response = await fetch(`/api/cosmetics/${id}`, {
+      const response = await fetch(`http://localhost:8080/api/cosmetics/audits?cosmeticId=${cosmeticId}&completed=false&date=${todayString}`, {
+        method: 'POST',
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`A mentés sikertelen: ${errorText}`);
+      }
+
+      const auditRes = await fetch('http://localhost:8080/api/cosmetics/audits');
+      const auditData = await auditRes.json();
+      setAudits(Array.isArray(auditData) ? auditData : []);
+
+      setSelectedProductIds(prev => ({ ...prev, [category]: '' }));
+    } catch (error) {
+      console.error('Mentési hiba:', error);
+    }
+  };
+
+  // PUT: Státusz váltás
+  const handleToggleAudit = async (audit: CosmeticAuditDto) => {
+    if (!audit.id) return;
+
+    try {
+      const response = await fetch(`http://localhost:8080/api/cosmetics/audits/${audit.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(updated),
+        body: JSON.stringify({ ...audit, completed: !audit.completed }),
       });
 
       if (!response.ok) throw new Error('Frissítési hiba');
 
-      setProducts(products.map(p => p.id === id ? updated : p));
+      const updatedAudits = audits.map(a => a.id === audit.id ? { ...a, completed: !a.completed } : a);
+      setAudits(updatedAudits);
     } catch (err) {
       console.error('Hiba frissítéskor:', err);
     }
   };
 
-  // DELETE
-  const handleDeleteProduct = async (id: number) => {
-    try {
-      const response = await fetch(`/api/cosmetics/${id}`, {
-        method: 'DELETE',
-      });
-
-      if (!response.ok) throw new Error('Törlési hiba');
-
-      setProducts(products.filter(p => p.id !== id));
-    } catch (err) {
-      console.error('Hiba törléskor:', err);
-    }
-  };
 
 
-  const getProductsForCategory = (category: 'nappali' | 'smink' | 'esti') => {
-    return products.filter(p => {
-      const cat = p.category ? String(p.category).toLowerCase() : 'nappali';
-      return cat === category;
-    });
-  };
 
   const routineColumns: { title: string; category: 'nappali' | 'smink' | 'esti' }[] = [
     { title: 'Nappali rutin', category: 'nappali' },
     { title: 'Mai smink', category: 'smink' },
     { title: 'Esti rutin', category: 'esti' },
   ];
-
-  const renderAddSection = (category: 'nappali' | 'smink' | 'esti') => {
-    if (activeCategory === category) {
-      return (
-        <div className="inline-add-box">
-          <input
-            type="text"
-            placeholder="Termék neve..."
-            value={newItemName}
-            onChange={(e) => setNewItemName(e.target.value)}
-            autoFocus
-            className="custom-input"
-          />
-          <div className="form-buttons">
-            <button className="save-btn" onClick={() => handleSaveProduct(category)}>
-              Hozzáadás
-            </button>
-            <button
-              className="cancel-btn"
-              onClick={() => {
-                setActiveCategory(null);
-                setNewItemName('');
-              }}
-            >
-              Mégse
-            </button>
-          </div>
-        </div>
-      );
-    }
-
-    return (
-      <button className="add-btn" onClick={() => setActiveCategory(category)}>
-        + Termék hozzáadása
-      </button>
-    );
-  };
 
   if (loading) {
     return <div className="loading">Adatok betöltése...</div>;
@@ -177,33 +122,59 @@ export const CosmeticPage: React.FC = () => {
       </header>
 
       <main className="routines-grid">
-        {routineColumns.map(col => (
-          <div className="routine-column" key={col.category}>
-            <h3>{col.title}</h3>
+        {routineColumns.map(col => {
+          const categoryProducts = activeProducts.filter(p => p.category === col.category);
 
-            <ul className="item-list">
-              {getProductsForCategory(col.category).map(product => (
-                <li key={product.id} className="item-row">
-                  <label className="item-label">
-                    <input
-                      type="checkbox"
-                      checked={product.completed || false}
-                      onChange={() => handleToggle(product.id)}
-                    />
-                    <span className={product.completed ? 'completed-text' : ''}>
-                      {product.name}
-                    </span>
-                  </label>
-                  <button className="delete-btn" onClick={() => handleDeleteProduct(product.id)}>
-                    ✕
-                  </button>
-                </li>
-              ))}
-            </ul>
+          return (
+            <div className="routine-column" key={col.category}>
+              <h3>{col.title}</h3>
 
-            {renderAddSection(col.category)}
-          </div>
-        ))}
+              <ul className="item-list">
+                {audits
+                  .filter(audit => {
+                    const prod = activeProducts.find(p => p.id === audit.cosmeticId);
+                    return prod && prod.category === col.category && audit.date === todayString;
+                  })
+                  .map(audit => {
+                    const product = activeProducts.find(p => p.id === audit.cosmeticId);
+                    return (
+                      <li key={audit.id} className="item-row">
+                        <label className="item-label">
+                          <input
+                            type="checkbox"
+                            checked={audit.completed || false}
+                            onChange={() => handleToggleAudit(audit)}
+                          />
+                          <span className={audit.completed ? 'completed-text' : ''}>
+                             {product ? `${product.name} - ${product.price != null ? product.price + ' Ft' : '0 Ft'}` : 'Ismeretlen termék'}
+                          </span>
+                        </label>
+                      </li>
+                    );
+                  })}
+              </ul>
+
+              <div className="inline-add-box" style={{ marginTop: '10px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <select
+                  value={selectedProductIds[col.category] || ''}
+                  onChange={(e) => setSelectedProductIds(prev => ({ ...prev, [col.category]: e.target.value }))}
+                  className="custom-select"
+                  style={{ padding: '8px', borderRadius: '4px', border: '1px solid #ccc' }}
+                >
+                  <option value="">Válassz terméket...</option>
+                  {categoryProducts.map(prod => (
+                    <option key={prod.id} value={prod.id}>
+                      {prod.name}
+                    </option>
+                  ))}
+                </select>
+                <button className="save-btn" onClick={() => handleAddToRoutine(col.category)}>
+                  + Hozzáadás a rutinhoz
+                </button>
+              </div>
+            </div>
+          );
+        })}
       </main>
     </div>
   );
