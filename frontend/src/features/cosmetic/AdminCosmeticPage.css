@@ -1,0 +1,105 @@
+.admin-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 30px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.admin-container h2 {
+  color: #4a453f;
+  margin-bottom: 25px;
+  font-family: serif;
+}
+
+.admin-form {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 30px;
+  background: #fdfbf7;
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid #eee6dd;
+}
+
+.admin-form input {
+  flex: 1;
+  padding: 10px 14px;
+  border: 1px solid #d3c7b8;
+  border-radius: 6px;
+  font-size: 14px;
+  outline: none;
+}
+
+.admin-form input:focus {
+  border-color: #8f9e77;
+}
+
+.admin-form button {
+  padding: 10px 20px;
+  background-color: #8f9e77;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background 0.2s;
+}
+
+.admin-form button:hover {
+  background-color: #7a8865;
+}
+
+.cosmetics-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cosmetic-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: #fdfbf7;
+  border: 1px solid #eee6dd;
+  border-radius: 6px;
+}
+
+.admin-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-active {
+  padding: 6px 12px;
+  background-color: #e2ebd8;
+  color: #3b5323;
+  border: 1px solid #b5c7a3;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.btn-inactive {
+  padding: 6px 12px;
+  background-color: #f7e4e1;
+  color: #7c2d25;
+  border: 1px solid #d9a6a0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.btn-delete {
+  padding: 6px 12px;
+  background-color: #fff;
+  color: #c94a4a;
+  border: 1px solid #c94a4a;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.btn-delete:hover {
+  background-color: #c94a4a;
+  color: white;
+}

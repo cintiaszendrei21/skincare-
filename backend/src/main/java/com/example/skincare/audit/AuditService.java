@@ -1,0 +1,99 @@
+package com.example.skincare.audit;
+
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+@Service
+public class AuditService {
+
+    private final CosmeticAuditRepository cosmeticAuditRepository;
+
+    public AuditService(CosmeticAuditRepository cosmeticAuditRepository) {
+        this.cosmeticAuditRepository = cosmeticAuditRepository;
+    }
+
+    public CosmeticAuditEntity createAudit(Long cosmeticId, boolean completed, String date) {
+        CosmeticAuditEntity audit = new CosmeticAuditEntity(cosmeticId, completed, date);
+        return cosmeticAuditRepository.save(audit);
+    }
+
+    public List<CosmeticAuditEntity> getAllAudits() {
+        return cosmeticAuditRepository.findAll();
+    }
+
+    public CosmeticAuditEntity updateAudit(Long id, CosmeticAuditEntity updatedAudit) {
+        CosmeticAuditEntity existing = cosmeticAuditRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Termék nem található ezzel az ID-val: " + id));
+
+        existing.setCompleted(updatedAudit.isCompleted());
+
+        return cosmeticAuditRepository.save(existing);
+    }
+
+    public AuditCounts countAudits(List<CosmeticAuditEntity> audits) {
+        int completed = 0;
+        int notCompleted = 0;
+
+        for (CosmeticAuditEntity audit : audits) {
+            if (audit.isCompleted()) {
+                completed++;
+            } else {
+                notCompleted++;
+            }
+        }
+
+        return new AuditCounts(completed, notCompleted);
+    }
+
+    public Map<String, Integer> getAuditStatistics(String from, String to, String date) {
+        List<CosmeticAuditEntity> filtered = getFilteredAuditEntities(from, to, date);
+        AuditCounts counts = countAudits(filtered);
+
+        Map<String, Integer> result = new HashMap<>();
+        result.put("completed", counts.completed);
+        result.put("notCompleted", counts.notCompleted);
+        result.put("total", counts.completed + counts.notCompleted);
+        return result;
+    }
+
+    public List<CosmeticAuditEntity> getFilteredAuditEntities(String from, String to, String date) {
+        List<CosmeticAuditEntity> filtered = new ArrayList<>();
+        List<CosmeticAuditEntity> audits = cosmeticAuditRepository.findAll();
+
+        boolean hasFrom = from != null && !from.isBlank();
+        boolean hasTo = to != null && !to.isBlank();
+        boolean hasDate = date != null && !date.isBlank();
+
+        for (CosmeticAuditEntity audit : audits) {
+            String auditDate = audit.getDate();
+            if (auditDate == null || auditDate.isBlank()) {
+                continue;
+            }
+
+            if (hasFrom && hasTo) {
+                if (auditDate.compareTo(from) >= 0 && auditDate.compareTo(to) <= 0) {
+                    filtered.add(audit);
+                }
+            } else if (hasFrom) {
+                if (auditDate.compareTo(from) >= 0) {
+                    filtered.add(audit);
+                }
+            } else if (hasTo) {
+                if (auditDate.compareTo(to) <= 0) {
+                    filtered.add(audit);
+                }
+            } else if (hasDate) {
+                if (auditDate.equals(date)) {
+                    filtered.add(audit);
+                }
+            } else {
+                filtered.add(audit);
+            }
+        }
+        return filtered;
+    }
+}
