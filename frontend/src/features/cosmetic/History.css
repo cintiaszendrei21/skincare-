@@ -1,0 +1,206 @@
+.cosmetics-page {
+  background-color: #fafaf8;
+  min-height: 100vh;
+  padding-bottom: 50px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.mirror-section {
+  display: flex;
+  justify-content: center;
+  padding: 30px 20px;
+}
+
+.history-header-circle {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #556B2F;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(85, 107, 47, 0.12);
+  margin: 0 auto;
+}
+
+.history-header-title {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #333333;
+  letter-spacing: 0.5px;
+}
+
+.history-container {
+  padding: 20px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.month-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.month-selection-card {
+  background: #ffffff;
+  border: 2px solid #556B2F;
+  border-radius: 14px;
+  padding: 24px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+  transition: all 0.25s ease;
+  text-align: center;
+}
+
+.month-selection-card:hover {
+  transform: translateY(-4px);
+  background: #f4f6f0;
+  box-shadow: 0 8px 20px rgba(85, 107, 47, 0.15);
+}
+
+.month-card-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #2c2c2c;
+  margin-bottom: 8px;
+}
+
+.month-card-subtitle {
+  font-size: 0.9rem;
+  color: #666666;
+  margin-bottom: 16px;
+}
+
+.month-card-action {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #556B2F;
+}
+
+/* Részletes hónap nézet */
+.detailed-month-view {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.back-to-months-btn {
+  background: #556B2F;
+  color: #ffffff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  align-self: flex-start;
+  transition: background 0.2s;
+}
+
+.back-to-months-btn:hover {
+  background: #445824;
+}
+
+.selected-month-heading {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #2c2c2c;
+  margin: 0 0 10px 0;
+}
+
+/* Napi kártyák a hónapon belül */
+.history-day-card {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+  border: 1px solid rgba(0, 0, 0, 0.07);
+}
+
+.history-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid #f0f0ec;
+  padding-bottom: 10px;
+  margin-bottom: 15px;
+}
+
+.history-date-title {
+  margin: 0;
+  color: #2c2c2c;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.edit-btn {
+  background: #f9f9f6;
+  color: #333333;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  padding: 5px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.edit-btn.active {
+  background: #556B2F;
+  color: #ffffff;
+  border-color: #556B2F;
+}
+
+.item-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  background: #fafaf8;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.04);
+}
+
+.item-name {
+  color: #2c2c2c;
+  font-weight: 500;
+}
+
+.completed-text {
+  color: #777777;
+  text-decoration: line-through;
+}
+
+.status-badge {
+  font-size: 0.82rem;
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.status-done {
+  color: #1b5e20;
+  background: rgba(232, 245, 233, 0.9);
+}
+
+.status-undone {
+  color: #b71c1c;
+  background: rgba(255, 235, 238, 0.9);
+}
+
+.no-history, .loading {
+  text-align: center;
+  padding: 40px;
+  color: #666666;
+  font-style: italic;
+}

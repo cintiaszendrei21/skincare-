@@ -7,6 +7,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
+@RestController
+@RequestMapping("api/audits")
 public class AuditController {
     private final AuditService auditService;
 
@@ -14,25 +16,25 @@ public class AuditController {
         this.auditService = auditService;
     }
 
-    @GetMapping("/audits")
+    @GetMapping
     public ResponseEntity<List<CosmeticAuditEntity>> getAllAudits() {
         List<CosmeticAuditEntity> audits = auditService.getAllAudits();
         return ResponseEntity.ok(audits);
     }
 
-    @PostMapping("/audits")
+    @PostMapping
     public ResponseEntity<CosmeticAuditEntity> createAudit(@RequestParam Long cosmeticId, @RequestParam boolean completed, @RequestParam String date) {
         CosmeticAuditEntity savedAudit = auditService.createAudit(cosmeticId, completed, date);
         return new ResponseEntity<>(savedAudit, HttpStatus.CREATED);
     }
 
-    @PutMapping("/audits/{id}")
+    @PutMapping("/{id}")
     public ResponseEntity<CosmeticAuditEntity> updateAudit(@PathVariable Long id, @RequestBody CosmeticAuditEntity updatedAudit) {
-        CosmeticAuditEntity updated = auditService.updateAudit(id, updatedAudit);
+        CosmeticAuditEntity updated = auditService.updateAuditCompletedState(id, updatedAudit);
         return ResponseEntity.ok(updated);
     }
 
-    @GetMapping("/statistics/audits")
+    @GetMapping("/statistics")
     public Map<String, Integer> getAuditStatistics(
         @RequestParam(required = false) String from,
         @RequestParam(required = false) String to,

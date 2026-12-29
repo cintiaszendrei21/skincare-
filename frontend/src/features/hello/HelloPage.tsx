@@ -14,6 +14,7 @@ export function HelloPage() {
 
   const [cosmeticName, setCosmeticName] = useState('')
   const [cosmeticError, setCosmeticError] = useState<string | null>(null)
+  const [cosmeticSuccess, setCosmeticSuccess] = useState<string | null>(null)
 
   useEffect(() => {
     let isCurrent = true
@@ -57,6 +58,8 @@ export function HelloPage() {
 
   const handleCosmeticSend = () => {
     setCosmeticError(null)
+    setCosmeticSuccess(null)
+
     if (!cosmeticName.trim()) {
       setCosmeticError('A név megadása kötelező!')
       return
@@ -65,9 +68,11 @@ export function HelloPage() {
       setCosmeticError('A névnek legalább 2 karakter hosszúnak kell lennie!')
       return
     }
+
     saveCosmetic(cosmeticName)
-      .then((response) => {
-        setState({ status: 'success', message: response.message })
+      .then(() => {
+        setCosmeticSuccess('Termék sikeresen elmentve!')
+        setCosmeticName('')
       })
       .catch((error) => {
         console.error('error', error)
@@ -87,6 +92,7 @@ export function HelloPage() {
     <>
       <p>{state.message}</p>
 
+
       {errorMessage && <p style={{ color: 'red' }}>{errorMessage}</p>}
       <input
         type="text"
@@ -98,7 +104,9 @@ export function HelloPage() {
 
       <br /><br />
 
+
       {cosmeticError && <p style={{ color: 'red' }}>{cosmeticError}</p>}
+      {cosmeticSuccess && <p style={{ color: 'green' }}>{cosmeticSuccess}</p>}
       <input
         type="text"
         placeholder="Add meg a termék nevét"

@@ -30,7 +30,7 @@ export const HistoryPage: React.FC = () => {
       const prodData = await prodRes.json();
       setProducts(Array.isArray(prodData) ? prodData : []);
 
-      const auditRes = await fetch('http://localhost:8080/api/cosmetics/audits');
+      const auditRes = await fetch('http://localhost:8080/api/audits');
       const auditData = await auditRes.json();
       const loadedAudits = Array.isArray(auditData) ? auditData : [];
       setAudits(loadedAudits);
@@ -50,7 +50,7 @@ export const HistoryPage: React.FC = () => {
     const updatedAudit = { ...audit, completed: !audit.completed };
 
     try {
-      const response = await fetch(`http://localhost:8080/api/cosmetics/audits/${audit.id}`, {
+      const response = await fetch(`http://localhost:8080/api/audits/${audit.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updatedAudit),

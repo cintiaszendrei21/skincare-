@@ -25,13 +25,14 @@ public class AuditService {
         return cosmeticAuditRepository.findAll();
     }
 
-    public CosmeticAuditEntity updateAudit(Long id, CosmeticAuditEntity updatedAudit) {
+    public CosmeticAuditEntity updateAuditCompletedState(Long id, CosmeticAuditEntity updatedAudit) {
         CosmeticAuditEntity existing = cosmeticAuditRepository.findById(id)
             .orElseThrow(() -> new RuntimeException("Termék nem található ezzel az ID-val: " + id));
 
-        existing.setCompleted(updatedAudit.isCompleted());
-
-        return cosmeticAuditRepository.save(existing);
+        boolean completed = updatedAudit.isCompleted();
+        existing.setCompleted(completed);
+        CosmeticAuditEntity savedEntity = cosmeticAuditRepository.save(existing);
+        return savedEntity;
     }
 
     public AuditCounts countAudits(List<CosmeticAuditEntity> audits) {
@@ -90,8 +91,6 @@ public class AuditService {
                 if (auditDate.equals(date)) {
                     filtered.add(audit);
                 }
-            } else {
-                filtered.add(audit);
             }
         }
         return filtered;

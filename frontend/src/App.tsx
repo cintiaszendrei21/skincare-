@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { CosmeticPage } from './features/cosmetic/CosmeticPage';
 import AdminCosmeticPage from './features/cosmetic/AdminCosmeticPage';
 import { HistoryPage } from './features/cosmetic/HistoryPage';

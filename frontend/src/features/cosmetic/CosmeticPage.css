@@ -1,9 +1,9 @@
 .cosmetics-page {
-  background-color: #F4EAE6;
+  background-color: #ffffff;
   min-height: 100vh;
-  padding: 50px 20px;
+  padding: 40px 20px;
   font-family: 'Times New Roman', Times, serif;
-  color: #3E322C;
+  color: #4a453f;
 }
 
 .mirror-section {
@@ -11,19 +11,19 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  margin-bottom: 50px;
+  margin-bottom: 35px;
 }
 
 .gold-frame {
   width: 170px;
   height: 170px;
-  border: 2px solid #C5A059;
+  border: 2px solid #8f9e77;
   border-radius: 50%;
-  background-color: #FFFFFF;
+  background-color: #fdfbf7;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #C5A059;
+  color: #4a453f;
   font-size: 1.2rem;
   letter-spacing: 1px;
 }
@@ -37,11 +37,12 @@
 }
 
 .routine-column {
-  background-color: #FFFFFF;
+  background-color: #ffffff;
   flex: 1;
   padding: 30px 20px;
-  border-radius: 4px;
-  border: 1px solid #EAE0DA;
+  border-radius: 12px;
+  border: 1px solid #eee6dd;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
   display: flex;
   flex-direction: column;
 }
@@ -51,10 +52,10 @@
   font-size: 1.25rem;
   margin-top: 0;
   margin-bottom: 25px;
-  color: #3E322C;
+  color: #4a453f;
   font-weight: normal;
   letter-spacing: 0.5px;
-  border-bottom: 1px solid #F4EAE6;
+  border-bottom: 1px solid #eee6dd;
   padding-bottom: 12px;
 }
 
@@ -70,9 +71,10 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: 12px;
-  background-color: #FAF5F2;
-  padding: 8px 12px;
-  border-radius: 4px;
+  background-color: #fdfbf7;
+  padding: 10px 14px;
+  border-radius: 6px;
+  border: 1px solid #eee6dd;
 }
 
 .item-label {
@@ -85,13 +87,13 @@
 
 .completed-text {
   text-decoration: line-through;
-  color: #9E8D85;
+  color: #9e9185;
 }
 
 .delete-btn {
   background: none;
   border: none;
-  color: #A36B6B;
+  color: #c94a4a;
   font-size: 0.9rem;
   cursor: pointer;
   padding: 2px 6px;
@@ -103,11 +105,11 @@
 }
 
 .add-btn {
-  background-color: #7A8B63;
+  background-color: #8f9e77;
   color: white;
   border: none;
   padding: 10px;
-  border-radius: 4px;
+  border-radius: 6px;
   cursor: pointer;
   font-family: 'Times New Roman', Times, serif;
   font-size: 0.95rem;
@@ -116,7 +118,7 @@
 }
 
 .add-btn:hover {
-  background-color: #657451;
+  background-color: #7a8865;
 }
 
 .inline-add-box {
@@ -128,19 +130,19 @@
 
 .custom-input {
   width: 100%;
-  padding: 8px 12px;
-  border: 1px solid #C5A059;
-  border-radius: 4px;
+  padding: 10px 14px;
+  border: 1px solid #d3c7b8;
+  border-radius: 6px;
   font-family: 'Times New Roman', Times, serif;
   font-size: 0.95rem;
-  color: #3E322C;
-  background-color: #FFFFFF;
+  color: #4a453f;
+  background-color: #ffffff;
   box-sizing: border-box;
   outline: none;
 }
 
 .custom-input:focus {
-  border-color: #7A8B63;
+  border-color: #8f9e77;
 }
 
 .form-buttons {
@@ -150,11 +152,11 @@
 
 .save-btn {
   flex: 1;
-  background-color: #7A8B63;
+  background-color: #8f9e77;
   color: white;
   border: none;
   padding: 8px;
-  border-radius: 4px;
+  border-radius: 6px;
   cursor: pointer;
   font-family: 'Times New Roman', Times, serif;
   font-size: 0.9rem;
@@ -162,33 +164,34 @@
 }
 
 .save-btn:hover {
-  background-color: #657451;
+  background-color: #7a8865;
 }
 
 .cancel-btn {
   background-color: transparent;
-  color: #3E322C;
-  border: 1px solid #C5A059;
+  color: #4a453f;
+  border: 1px solid #d3c7b8;
   padding: 8px 12px;
-  border-radius: 4px;
+  border-radius: 6px;
   cursor: pointer;
   font-family: 'Times New Roman', Times, serif;
   font-size: 0.9rem;
 }
 
 .cancel-btn:hover {
-  background-color: #FAF5F2;
+  background-color: #fdfbf7;
 }
 
 .top-date-bar {
-  background-color: #FFFFFF;
-  border: 1px solid #EAE0DA;
+  background-color: #ffffff;
+  border: 1px solid #eee6dd;
   max-width: 300px;
   margin: 0 auto 35px auto;
   padding: 10px 20px;
   text-align: center;
-  border-radius: 4px;
+  border-radius: 8px;
   font-size: 0.95rem;
-  color: #3E322C;
+  color: #4a453f;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
   letter-spacing: 0.5px;
 }

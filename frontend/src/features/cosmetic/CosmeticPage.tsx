@@ -33,7 +33,7 @@ export const CosmeticPage: React.FC = () => {
 
       setActiveProducts(Array.isArray(prodData) ? prodData.filter((p: any) => p.active !== false) : []);
 
-      const auditRes = await fetch('http://localhost:8080/api/cosmetics/audits');
+      const auditRes = await fetch('http://localhost:8080/api/audits');
       if (!auditRes.ok) throw new Error('Hiba történt a lekéréskor');
       const auditData = await auditRes.json();
       setAudits(Array.isArray(auditData) ? auditData : []);
@@ -57,7 +57,7 @@ export const CosmeticPage: React.FC = () => {
     const cosmeticId = Number(cosmeticIdStr);
 
     try {
-      const response = await fetch(`http://localhost:8080/api/cosmetics/audits?cosmeticId=${cosmeticId}&completed=false&date=${todayString}`, {
+      const response = await fetch(`http://localhost:8080/api/audits?cosmeticId=${cosmeticId}&completed=false&date=${todayString}`, {
         method: 'POST',
       });
 
@@ -66,7 +66,7 @@ export const CosmeticPage: React.FC = () => {
         throw new Error(`A mentés sikertelen: ${errorText}`);
       }
 
-      const auditRes = await fetch('http://localhost:8080/api/cosmetics/audits');
+      const auditRes = await fetch('http://localhost:8080/api/audits');
       const auditData = await auditRes.json();
       setAudits(Array.isArray(auditData) ? auditData : []);
 
@@ -81,7 +81,7 @@ export const CosmeticPage: React.FC = () => {
     if (!audit.id) return;
 
     try {
-      const response = await fetch(`http://localhost:8080/api/cosmetics/audits/${audit.id}`, {
+      const response = await fetch(`http://localhost:8080/api/audits/${audit.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...audit, completed: !audit.completed }),
