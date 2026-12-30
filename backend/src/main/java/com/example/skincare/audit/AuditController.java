@@ -34,11 +34,18 @@ public class AuditController {
         return ResponseEntity.ok(updated);
     }
 
-    @GetMapping("/statistics")
+    @GetMapping(value = "/statistics", params = "daily!=true")
     public Map<String, Integer> getAuditStatistics(
         @RequestParam(required = false) String from,
         @RequestParam(required = false) String to,
         @RequestParam(required = false) String date) {
         return auditService.getAuditStatistics(from, to, date);
+    }
+
+    @GetMapping(value = "/statistics", params = "daily=true")
+    public List<DailyAuditStatistic> getDailyAuditStatistics(
+        @RequestParam(required = false) String from,
+        @RequestParam String to) {
+        return auditService.getDailyAuditStatistics(from, to);
     }
 }

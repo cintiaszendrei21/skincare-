@@ -1,6 +1,8 @@
 package com.example.skincare.audit;
 
 import org.springframework.stereotype.Service;
+import com.example.skincare.cosmetic.CosmeticEntity;
+import com.example.skincare.cosmetic.CosmeticRepository;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -11,9 +13,27 @@ import java.util.Map;
 public class AuditService {
 
     private final CosmeticAuditRepository cosmeticAuditRepository;
+    private final CosmeticRepository cosmeticRepository;
 
-    public AuditService(CosmeticAuditRepository cosmeticAuditRepository) {
+    public AuditService(CosmeticAuditRepository cosmeticAuditRepository, CosmeticRepository cosmeticRepository) {
         this.cosmeticAuditRepository = cosmeticAuditRepository;
+        this.cosmeticRepository = cosmeticRepository;
+    }
+
+    public List<DailyAuditStatistic> getDailyAuditStatistics(String from, String to) {
+        Map<Long, CosmeticEntity> products = new HashMap<>();
+        for (CosmeticEntity product : cosmeticRepository.findAll()) {
+            products.put(product.getId(), product);
+        }
+        List<DailyAuditStatistic> result = new ArrayList<>();
+        for (CosmeticAuditEntity audit : getFilteredAuditEntities(from, to, null)) {
+            CosmeticEntity product = products.get(audit.getCosmeticId());
+            if (product != null) {
+                result.add(new DailyAuditStatistic(audit.getDate(), product.getCategory(),
+                    product.getName(), product.getPrice() == null ? 0 : product.getPrice(), audit.isCompleted()));
+            }
+        }
+        return result;
     }
 
     public CosmeticAuditEntity createAudit(Long cosmeticId, boolean completed, String date) {

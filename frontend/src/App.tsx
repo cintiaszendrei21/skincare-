@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { CosmeticPage } from './features/cosmetic/CosmeticPage';
 import AdminCosmeticPage from './features/cosmetic/AdminCosmeticPage';
 import { HistoryPage } from './features/cosmetic/HistoryPage';
@@ -6,16 +6,6 @@ import { StatisticsChart } from './features/cosmetic/StatisticsChart';
 
 export default function App() {
   const [currentView, setCurrentView] = useState<'main' | 'admin' | 'history' | 'statistics'>('main');
-  const [products, setProducts] = useState<any[]>([]);
-
-  // Lekérjük a termékeket, hogy a statisztika komponens is lássa őket
-  useEffect(() => {
-    fetch('http://localhost:8080/api/cosmetics')
-      .then(res => res.json())
-      .then(data => setProducts(Array.isArray(data) ? data : []))
-      .catch(err => console.error('Hiba a termékek lekérésekor:', err));
-  }, []);
-
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#f9f6f0' }}>
 
@@ -93,7 +83,7 @@ export default function App() {
       {currentView === 'main' && <CosmeticPage />}
       {currentView === 'admin' && <AdminCosmeticPage />}
       {currentView === 'history' && <HistoryPage />}
-      {currentView === 'statistics' && <StatisticsChart products={products} />}
+      {currentView === 'statistics' && <StatisticsChart />}
     </div>
   );
 }

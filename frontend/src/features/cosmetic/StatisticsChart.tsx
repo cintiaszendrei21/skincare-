@@ -1,92 +1,103 @@
-import React from 'react';
+﻿import { useEffect, useMemo, useState } from 'react';
+import './StatisticsChart.css';
 
-interface CosmeticDto {
-  id: number;
-  name: string;
-  category: 'nappali' | 'smink' | 'esti';
+type Category = 'nappali' | 'smink' | 'esti';
+type Period = '1' | '6' | '12' | 'all';
+interface Entry {
+  date: string;
+  category: Category;
+  productName: string;
   price: number;
-  active: boolean;
+  completed: boolean;
 }
 
-interface Props {
-  products: CosmeticDto[];
+const categories: { id: Category; label: string }[] = [
+  { id: 'nappali', label: 'Nappali rutin' },
+  { id: 'smink', label: 'Mai smink' },
+  { id: 'esti', label: 'Esti rutin' },
+];
+const periods: { id: Period; label: string }[] = [
+  { id: '1', label: '1 hónap' }, { id: '6', label: '6 hónap' },
+  { id: '12', label: '1 év' }, { id: 'all', label: 'Összes' },
+];
+const money = (value: number) => `${new Intl.NumberFormat('hu-HU').format(value)} Ft`;
+const dateString = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
+function rangeFor(period: Period) {
+  const today = new Date();
+  const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+  if (period === 'all') return { to: dateString(yesterday) };
+  const monthStart = new Date(today.getFullYear(), today.getMonth() - Number(period), 1);
+  const lastDay = new Date(monthStart.getFullYear(), monthStart.getMonth() + 1, 0).getDate();
+  monthStart.setDate(Math.min(today.getDate(), lastDay));
+  return { from: dateString(monthStart), to: dateString(yesterday) };
 }
 
-export const StatisticsChart: React.FC<Props> = ({ products }) => {
-  const safeProducts = Array.isArray(products) ? products : [];
+export const StatisticsChart = () => {
+  const [period, setPeriod] = useState<Period>('1');
+  const [visible, setVisible] = useState<Record<Category, boolean>>({ nappali: true, smink: true, esti: true });
+  const [entries, setEntries] = useState<Entry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
-  const nappaliSum = safeProducts
-    .filter(p => p && p.category === 'nappali' && p.active !== false)
-    .reduce((sum, p) => sum + (Number(p.price) || 0), 0);
+  useEffect(() => {
+    const controller = new AbortController();
+    const range = rangeFor(period);
+    const params = new URLSearchParams({ daily: 'true', to: range.to });
+    if (range.from) params.set('from', range.from);
+    setLoading(true);
+    setError(false);
+    fetch(`/api/audits/statistics?${params}`, { signal: controller.signal })
+      .then(response => {
+        if (!response.ok) throw new Error('Statistics request failed');
+        return response.json() as Promise<Entry[]>;
+      })
+      .then(data => setEntries(data))
+      .catch(() => { if (!controller.signal.aborted) setError(true); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [period]);
 
-  const sminkSum = safeProducts
-    .filter(p => p && p.category === 'smink' && p.active !== false)
-    .reduce((sum, p) => sum + (Number(p.price) || 0), 0);
-
-  const estiSum = safeProducts
-    .filter(p => p && p.category === 'esti' && p.active !== false)
-    .reduce((sum, p) => sum + (Number(p.price) || 0), 0);
-
-  const totalSum = nappaliSum + sminkSum + estiSum;
-
-  const getWidth = (value: number) => {
-    if (totalSum === 0) return 0;
-    return Math.round((value / totalSum) * 100);
-  };
+  const rows = useMemo(() => {
+    const byDate = new Map<string, Entry[]>();
+    entries.forEach(entry => byDate.set(entry.date, [...(byDate.get(entry.date) ?? []), entry]));
+    return [...byDate.entries()].sort(([a], [b]) => b.localeCompare(a));
+  }, [entries]);
+  const max = Math.max(0, ...rows.map(([, items]) => items.reduce((sum, item) =>
+    sum + (visible[item.category] ? item.price : 0), 0)));
 
   return (
-    <div style={{
-      padding: '30px',
-      background: '#fff',
-      borderRadius: '12px',
-      maxWidth: '750px',
-      margin: '30px auto',
-      boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
-      fontFamily: 'sans-serif'
-    }}>
-      <h2 style={{ color: '#4a453f', textAlign: 'center', marginBottom: '8px' }}>Kategóriánkénti összegzés árak alapján</h2>
-
-
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-
-        <div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', fontWeight: '500', color: '#4a453f' }}>
-            <span>Nappali rutin</span>
-            <span>{nappaliSum} Ft ({getWidth(nappaliSum)}%)</span>
-          </div>
-          <div style={{ width: '100%', background: '#f0eae1', height: '28px', borderRadius: '6px', overflow: 'hidden' }}>
-            <div style={{ width: `${getWidth(nappaliSum)}%`, background: '#2caffe', height: '100%', transition: 'width 0.5s' }} />
-          </div>
-        </div>
-
-        <div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', fontWeight: '500', color: '#4a453f' }}>
-            <span>Mai smink</span>
-            <span>{sminkSum} Ft ({getWidth(sminkSum)}%)</span>
-          </div>
-          <div style={{ width: '100%', background: '#f0eae1', height: '28px', borderRadius: '6px', overflow: 'hidden' }}>
-            <div style={{ width: `${getWidth(sminkSum)}%`, background: '#544fc5', height: '100%', transition: 'width 0.5s' }} />
-          </div>
-        </div>
-
-        {/* Esti rutin */}
-        <div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', fontWeight: '500', color: '#4a453f' }}>
-            <span>Esti rutin</span>
-            <span>{estiSum} Ft ({getWidth(estiSum)}%)</span>
-          </div>
-          <div style={{ width: '100%', background: '#f0eae1', height: '28px', borderRadius: '6px', overflow: 'hidden' }}>
-            <div style={{ width: `${getWidth(estiSum)}%`, background: '#00e272', height: '100%', transition: 'width 0.5s' }} />
-          </div>
-        </div>
+    <section className="statistics" aria-labelledby="statistics-title">
+      <h2 id="statistics-title">Napi költségek</h2>
+      <p>Korábbi napok termékeinek összege, a jelenlegi árak alapján.</p>
+      <div className="statistics-controls" role="group" aria-label="Időszak">
+        {periods.map(item => <button key={item.id} type="button" aria-pressed={period === item.id} onClick={() => setPeriod(item.id)}>{item.label}</button>)}
       </div>
-
-      <hr style={{ border: '0', borderTop: '1px solid #e3dbd0', margin: '30px 0' }} />
-
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#f0eae1', padding: '15px 20px', borderRadius: '8px', fontSize: '1.2rem', color: '#4a453f' }}>
-        <span><strong>Összesen:</strong></span>
-        <strong>{totalSum} Ft</strong>
-      </div>
-    </div>
+      <fieldset className="statistics-legend">
+        <legend>Kategóriák</legend>
+        {categories.map(category => <label key={category.id}>
+          <input type="checkbox" checked={visible[category.id]} onChange={() => setVisible(previous => ({ ...previous, [category.id]: !previous[category.id] }))} />
+          <span className={`statistics-swatch ${category.id}`} />{category.label}
+        </label>)}
+      </fieldset>
+      {loading ? <p role="status">Statisztika betöltése...</p> : error ? <p role="alert">Nem sikerült betölteni a statisztikát.</p> : rows.length === 0 ? <p>Nincs adat a kiválasztott időszakban.</p> : (
+        <div className="statistics-scroll">
+          <div className="statistics-axis"><span>Dátum</span><span>Ár (Ft): 0 — {money(max)}</span></div>
+          {rows.map(([date, items]) => <div className="statistics-row" key={date}>
+            <span className="statistics-date">{date}</span>
+            <div className="statistics-bar">
+              {categories.filter(category => visible[category.id]).map(category => {
+                const categoryItems = items.filter(item => item.category === category.id);
+                if (!categoryItems.length) return null;
+                const sum = categoryItems.reduce((total, item) => total + item.price, 0);
+                const description = `${category.label}: ${money(sum)}\n${categoryItems.map(item => `${item.productName}: ${money(item.price)} — ${item.completed ? 'Teljesítve' : 'Kihagyva'}`).join('\n')}`;
+                return <div key={category.id} className={`statistics-segment ${category.id}`} style={{ width: max ? `${sum / max * 100}%` : '0%' }} tabIndex={0} title={description} aria-label={`${date}, ${description}`} />;
+              })}
+            </div>
+            <span className="statistics-total">{money(items.reduce((sum, item) => sum + (visible[item.category] ? item.price : 0), 0))}</span>
+          </div>)}
+        </div>
+      )}
+    </section>
   );
 };

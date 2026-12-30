@@ -1,0 +1,17 @@
+﻿.statistics { max-width: 900px; margin: 30px auto; padding: 30px; background: white; border-radius: 12px; color: #4a453f; font-family: sans-serif; box-shadow: 0 4px 12px #0000000d; }
+.statistics h2 { margin-top: 0; }
+.statistics-controls, .statistics-legend { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0; }
+.statistics-controls button { padding: 8px 14px; border: 1px solid #d0c4b4; border-radius: 6px; background: white; cursor: pointer; }
+.statistics-controls button[aria-pressed='true'] { background: #d0c4b4; font-weight: bold; }
+.statistics-legend { padding: 8px 0; border: 0; }
+.statistics-legend label { display: flex; align-items: center; gap: 6px; }
+.statistics-swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; }
+.nappali { background: #1687c5; } .smink { background: #544fc5; } .esti { background: #168454; }
+.statistics-scroll { max-height: 65vh; overflow: auto; }
+.statistics-axis, .statistics-row { min-width: 490px; display: grid; grid-template-columns: 105px minmax(200px, 1fr) 100px; gap: 10px; align-items: center; }
+.statistics-axis { font-weight: bold; padding: 8px 0; }
+.statistics-row { padding: 5px 0; }
+.statistics-bar { display: flex; height: 26px; background: #f0eae1; border-radius: 4px; }
+.statistics-segment { height: 100%; min-width: 2px; }
+.statistics-segment:focus-visible { outline: 3px solid #242424; outline-offset: 2px; }
+.statistics-total { text-align: right; white-space: nowrap; }
